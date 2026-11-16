@@ -79,3 +79,14 @@ test('a drafted item leaves the description and product for a person', () => {
   const [i] = d.jobs.find((j) => j.soc === '43-3031').items;
   assert.equal(i.what, ''); assert.equal(i.product, ''); assert.equal(i._feed, 'Feed');
 });
+
+test('a post whose page could not be fetched stays in the draft, marked for a person to open', () => {
+  const found = {'43-3031': [
+    {feed: 'Feed', title: 'blocked', url: 'https://e.com/b', date: '2026-11-20', fetched: false, excerpts: []},
+    {feed: 'Feed', title: 'no match', url: 'https://e.com/c', date: '2026-11-21', fetched: true, excerpts: []}]};
+  const items = draftIssue(PULSE, '2026-12-15', found).jobs.find((j) => j.soc === '43-3031').items;
+  assert.equal(items.length, 1);
+  assert.equal(items[0].url, 'https://e.com/b');
+  assert.equal(items[0]._unfetched, true);
+  assert.equal(items[0].quote, '');
+});

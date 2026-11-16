@@ -83,15 +83,16 @@ const monthName = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-U
 export function draftIssue(prev, to, found, from = nextDay(prev.to)) {
   return {issue: monthName(to), from, to, checked: to,
     jobs: prev.jobs.map((j) => ({soc: j.soc, learn: j.learn,
-      items: (found[j.soc] || []).filter((c) => c.excerpts.length).map((c) => ({
-        what: '', product: '', date: c.date, flags: [], url: c.url, quote: c.excerpts[0].quote,
-        _feed: c.feed, _title: c.title, _excerpts: c.excerpts.map((e) => e.sentence)}))}))};
+      items: (found[j.soc] || []).filter((c) => c.excerpts.length || c.fetched === false).map((c) => ({
+        what: '', product: '', date: c.date, flags: [], url: c.url, quote: c.excerpts[0]?.quote || '',
+        _feed: c.feed, _title: c.title, _excerpts: c.excerpts.map((e) => e.sentence),
+        ...(c.fetched === false ? {_unfetched: true} : {})}))}))};
 }
 
 export function render(issue, byHand) {
   const lines = [
     '// DRAFT for review. Every item needs a person to: open the link, confirm the product does this',
-    '// (not a plan or a partner), write `what` in plain words from the page, set `product` and `flags`',
+    '// (not a plan or a partner; items with _unfetched had no page text, so find the quote yourself), write `what` in plain words from the page, set `product` and `flags`',
     '// (Beta, a country), cut items that are not about the job\'s main tasks, and delete the _ fields.',
     '// In web/js/pulse.js, move the current PULSE to the front of PAST, then paste this as PULSE and run: node tools/freshness.mjs && node --test tests/*.test.mjs',
     ...byHand.map(([name, url, soc]) => `// Check by hand (${soc}): ${name} ${url}`),
@@ -113,9 +114,10 @@ async function main() {
       if (!socs.length) continue;
       let html = '';
       try { const r = await get(item.url); html = r.status === 200 ? r.html : ''; } catch {}
+      const fetched = Boolean(html);
       for (const soc of socs) {
         const ex = html ? excerpts(html, soc) : [];
-        (found[soc] ||= []).push({feed: feed.name, title: item.title, url: item.url, date: item.date, excerpts: ex});
+        (found[soc] ||= []).push({feed: feed.name, title: item.title, url: item.url, date: item.date, fetched, excerpts: ex});
         log.push(`  ${soc} ${item.date} ${item.title}: ${ex.length} excerpts${html ? '' : ' (page not fetched)'}`);
       }
     }

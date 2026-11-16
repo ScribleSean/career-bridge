@@ -17,10 +17,11 @@ export function latestOnet(html) {
 }
 
 const ENT = {amp: '&', quot: '"', apos: "'", nbsp: ' ', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', ndash: '-', mdash: '-', hellip: '...'};
+const codePoint = (entity, n) => (n <= 0x10ffff ? String.fromCodePoint(n) : entity);
 // Visible text: no tags or scripts, entities decoded, quotes, dashes and spaces folded; case kept.
 export function plainText(html) {
   return html.replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (m, n) => codePoint(m, +n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => codePoint(m, parseInt(n, 16)))
     .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m)
     .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/ /g, ' ')
     .replace(/\s+/g, ' ').trim();

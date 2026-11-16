@@ -1,10 +1,10 @@
 name: freshness
 
-# Monthly: is O*NET still current, is the pulse due, and does every pulse source still say what we quote?
+# Weekly: is O*NET still current, is the pulse due, and does every pulse source still say what we quote?
 # Kept off push so a vendor page changing never blocks unrelated work.
 on:
   schedule:
-    - cron: "0 13 1 * *"
+    - cron: "0 13 * * 1"
   workflow_dispatch:
 
 permissions:

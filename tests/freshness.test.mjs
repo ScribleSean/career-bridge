@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {latestOnet, quoteOnPage, pulseAge, sourceStatus, PULSE_DUE_DAYS} from '../tools/freshness.mjs';
+import {latestOnet, plainText, quoteOnPage, pulseAge, sourceStatus, PULSE_DUE_DAYS} from '../tools/freshness.mjs';
 import {ONET_VERSION} from '../web/js/util.js';
 import {PULSE} from '../web/js/pulse.js';
 
@@ -46,4 +46,14 @@ test('a site that refuses robots goes to a person; a missing page or quote fails
   assert.equal(sourceStatus(404, '', 'x'), 'returned 404');
   assert.equal(sourceStatus(200, '<p>drafts invoices</p>', 'drafts invoices'), 'ok');
   assert.equal(sourceStatus(200, '<p>new logo</p>', 'drafts invoices'), 'quote gone');
+});
+
+test('an out-of-range numeric entity is left as written', () => {
+  assert.equal(plainText('a &#99999999; b &#xFFFFFFFF; c &#65;'), 'a &#99999999; b &#xFFFFFFFF; c A');
+});
+
+test('the scheduled check runs at least as often as the due window is long', () => {
+  const yml = readFileSync(new URL('../.github/workflows/freshness.yml', import.meta.url), 'utf8');
+  const [, , dom, mon, dow] = yml.match(/cron:\s*"([^"]+)"/)[1].split(' ');
+  assert.ok(PULSE_DUE_DAYS >= 7 && dom === '*' && mon === '*' && /^\d$/.test(dow), 'runs once a week');
 });
