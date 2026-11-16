@@ -66,6 +66,7 @@ Issues and pull requests are welcome. Before you open a PR:
 
 - Run `python -m unittest discover -s tests` and `node --test tests/*.test.mjs`.
 - Load the app, open the overview, the survey, the results, a job and About, and check that the console shows no errors.
+- For the monthly pulse, `node tools/pulse-draft.mjs` writes `drafts/pulse-<date>.js`: dated posts from vendor feeds with sentences copied from each page, and a list of newsrooms to check by hand. A person picks the items and writes each one's description before it goes into `web/js/pulse.js`. Then run `node tools/freshness.mjs`. It checks that O*NET hasn't released a newer database and that every pulse source still says what the page quotes. A monthly workflow runs the same check.
 - Don't commit anything under `data/` or `sgi_dataset/`. Lightcast data is licensed, and `build-site.sh` fails if `site/` would contain it.
 
 `docs/img/demo.gif` is a manual recording; nothing in this repo produces it. With the app running, `node docs/media/record.mjs` records the animated PNGs `docs/img/tour-*.png` in headless Chrome without npm packages.

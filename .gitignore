@@ -5,6 +5,7 @@ data/
 __pycache__/
 .DS_Store
 site/
+drafts/
 
 # Agent files (local only)
 CLAUDE.md

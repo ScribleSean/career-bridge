@@ -1,6 +1,7 @@
-import {h, fmt, announce, src, plural} from '../util.js';
+import {h, fmt, announce, src, plural, ONET_VERSION} from '../util.js';
 import {lineChart, barList} from '../charts.js';
 import {jobSurvey} from './survey.js';
+import {pulsePanel} from './pulse.js';
 
 
 const GAP = 'High exposure, low adoption', HIHI = 'High exposure, high adoption', LOHI = 'Lower exposure, high adoption', LOLO = 'Lower exposure, low adoption';
@@ -120,7 +121,7 @@ function planText(ctx, o, plan) {
   const mv = (plan.moves || []).map((m) => ctx.model.bySoc.get(m.soc)).filter(Boolean).slice(0, 3).map((t) => t.title);
   return [`Career plan: ${o.title}`, '',
     `Do more of: ${plan.lean.join('; ') || 'n/a'}`, `AI can speed up: ${plan.use.join('; ') || 'n/a'}`, mv.length ? `Jobs with similar skills: ${mv.join('; ')}` : '', '',
-    ...plan.timeline.map((s) => `${s.when}: ${s.text}`), '', 'Source: Career Bridge (O*NET 31.0, BLS OEWS, Anthropic Economic Index). AI use shows where people use AI today, not a prediction about jobs.'].filter((l, i, a) => l || a[i - 1]).join('\n');
+    ...plan.timeline.map((s) => `${s.when}: ${s.text}`), '', `Source: Career Bridge (O*NET ${ONET_VERSION}, BLS OEWS, Anthropic Economic Index). AI use shows where people use AI today, not a prediction about jobs.`].filter((l, i, a) => l || a[i - 1]).join('\n');
 }
 
 function planPanel(ctx, o) {
@@ -210,5 +211,5 @@ function lightcastPanels(ctx, o) {
 export function renderJob(root, ctx, o) {
   const lc = ctx.model.full && o.lc ? [lightcastStanding(ctx, o), ...lightcastPanels(ctx, o)] : [];
   root.replaceChildren(h('div', {class: 'jobview'},
-    header(ctx, o), ...lc, standing(ctx, o), jobSurvey(ctx, o, panel), planPanel(ctx, o)));
+    header(ctx, o), ...lc, standing(ctx, o), pulsePanel(ctx, o.soc), jobSurvey(ctx, o, panel), planPanel(ctx, o)));
 }

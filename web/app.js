@@ -50,7 +50,7 @@ function route() {
   } else if (r.view === 'board') { renderBoard(view, ctx, r.params); document.title = 'For workforce boards · Career Bridge'; }
   else if (r.view === 'overview') { renderOverview(view, ctx); document.title = 'Career Bridge · AI at work in Massachusetts'; }
   else if (r.view === 'survey') { renderSurvey(view, ctx, r.params); document.title = 'AI at work survey · Career Bridge'; key = 'survey:' + (r.params.job || '') + (r.params.as || ''); }
-  else if (r.view === 'pulse') { renderPulse(view, ctx); document.title = 'New for AI at work · Career Bridge'; }
+  else if (r.view === 'pulse') { renderPulse(view, ctx, r.params); document.title = `${$('view-title').textContent} · Career Bridge`; key = 'pulse:' + (r.params.issue || ''); }
   else if (r.view === 'results') { renderResults(view, ctx, r.params); document.title = 'Survey results · Career Bridge'; }
   else { renderAbout(view, ctx); document.title = 'About the numbers · Career Bridge'; }
   if (key !== lastKey) {   // new page: move focus to its heading so screen-reader users hear where they are

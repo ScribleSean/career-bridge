@@ -54,7 +54,8 @@ export function announce(msg) {
   announceTimer = setTimeout(() => { el.textContent = ''; el.textContent = msg; }, 150);
 }
 
-const SRC = {lc: ['Lightcast', 'lc'], oews: ['BLS OEWS May 2025', ''], oewsh: ['BLS OEWS 2019–2025', ''], onet: ['O*NET 31.0', ''], aei: ['Anthropic Economic Index', ''], sig: ['Career Bridge signals · sample', 'sgn']};
+export const ONET_VERSION = '31.0';
+const SRC = {lc: ['Lightcast', 'lc'], oews: ['BLS OEWS May 2025', ''], oewsh: ['BLS OEWS 2019–2025', ''], onet: [`O*NET ${ONET_VERSION}`, ''], aei: ['Anthropic Economic Index', ''], sig: ['Career Bridge signals · sample', 'sgn']};
 export const src = (...keys) => h('span', {class: 'srcs'}, h('span', {class: 'sr'}, 'Source: '), keys.map((k) => h('span', {class: ('src ' + SRC[k][1]).trim()}, SRC[k][0])));
 
 export const experimental = () => h('p', {class: 'warn'}, h('b', {}, 'Experimental.'), ' A what-if, not a forecast. It hasn’t been checked against what actually happened to jobs.');

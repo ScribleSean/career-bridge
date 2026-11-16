@@ -376,7 +376,11 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .pulsecard h3 a { color: inherit; }
 .pulseitems { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .pulseitems li { display: grid; gap: 6px; }
-.pulsecard a.src { white-space: normal; text-decoration: none; }
+.pulsecard a.src, .pulsepanel a.src { white-space: normal; }
+.pulsepanel { display: grid; gap: 12px; }
 .flag { font-size: .85rem; font-weight: 600; padding: 0 8px; border-radius: var(--r-sm); background: var(--neutral-soft); color: var(--muted); }
 .learn { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; font-weight: 600; }
 .viewhead .meta { color: var(--muted); }
+.issues { margin-top: 32px; }
+.issues ul { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.issues a[aria-current] { font-weight: 700; text-decoration: none; color: var(--ink); }

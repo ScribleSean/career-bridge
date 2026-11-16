@@ -26,7 +26,12 @@ export const PULSE = {
   ],
 };
 
-// Rules every issue must pass; tests run this on PULSE.
+// Earlier issues, newest first. When a new issue starts, move the current PULSE here unchanged.
+export const PAST = [];
+export const ISSUES = [PULSE, ...PAST];
+export const issueKey = (p) => p.to.slice(0, 7);
+
+// Rules every issue must pass; tests run this on every issue.
 export function pulseProblems(p = PULSE) {
   const out = [];
   for (const j of p.jobs) {

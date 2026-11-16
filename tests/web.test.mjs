@@ -356,3 +356,52 @@ test('a pulse quote of 15 words is too long', () => {
   const item = {what: 'x', product: 'y', date: PULSE.from, url: 'https://a', quote: Array(15).fill('w').join(' ')};
   assert.equal(pulseProblems({...PULSE, jobs: [{soc: '43-6014', learn: {name: 'Writing', im: 4}, items: [item]}]}).length, 1);
 });
+
+import {pulsePanel} from '../web/js/views/pulse.js';
+
+test('pulse links that open a new tab say so to screen readers', () => {
+  const root = render(renderPulse, context());
+  const out = nodes(root, (n) => n.tag === 'a' && n.attrs.target === '_blank');
+  assert.equal(out.length, PULSE.jobs.reduce((n, j) => n + j.items.length + 1, 0));
+  for (const a of out) {
+    assert.equal(a.attrs.rel, 'noopener');
+    assert.ok(a.children.some((c) => c.className === 'sr' && c.textContent === ' (opens in a new tab)'));
+  }
+  const onet = out.filter((a) => a.attrs.href.startsWith('https://www.onetonline.org/link/summary/'));
+  assert.equal(onet.length, PULSE.jobs.length);
+});
+
+test('a job in this month’s pulse shows its items on the job page; other jobs show no panel', () => {
+  const j = PULSE.jobs.find((x) => x.items.length);
+  const ctx = context('MA', {soc: j.soc});
+  const page = render(renderJob, ctx, ctx.model.all[0]);
+  const panel = nodes(page, (n) => n.className === 'panel pulsepanel');
+  assert.equal(panel.length, 1);
+  assert.ok(panel[0].textContent.includes(`New for AI at work · ${PULSE.issue}`) && panel[0].textContent.includes(j.learn.name));
+  assert.deepEqual(nodes(panel[0], (n) => n.className === 'src' && n.tag === 'a').map((a) => a.attrs.href).slice(0, j.items.length), j.items.map((i) => i.url));
+  assert.equal(pulsePanel(ctx, '99-9999'), null);
+  const empty = PULSE.jobs.find((x) => !x.items.length);
+  if (empty) assert.ok(pulsePanel(ctx, empty.soc).textContent.includes('Nothing confirmed in this issue'));
+});
+
+import {ISSUES, PAST, issueKey} from '../web/js/pulse.js';
+
+test('every pulse issue passes the rules and has its own month', () => {
+  for (const p of ISSUES) assert.deepEqual(pulseProblems(p), [], p.issue);
+  assert.equal(new Set(ISSUES.map(issueKey)).size, ISSUES.length);
+  assert.equal(ISSUES[0], PULSE);
+  assert.ok(PAST.every((p) => p.to < PULSE.from), 'earlier issues end before this one starts');
+});
+
+test('the pulse page opens the asked-for issue and lists issues only once there are two', () => {
+  const ctx = context();
+  const title = (root) => nodes(root, (n) => n.attrs?.id === 'view-title')[0].textContent;
+  const one = render(renderPulse, ctx, {issue: 'nope'});
+  assert.equal(title(one), `New for AI at work · ${PULSE.issue}`);
+  assert.equal(nodes(one, (n) => n.className === 'issues').length, 0);
+  const old = {...PULSE, issue: 'October 2026', from: '2026-09-01', to: '2026-09-30', checked: '2026-09-30', jobs: [PULSE.jobs[0]]};
+  const two = render(renderPulse, ctx, {issue: '2026-09'}, [PULSE, old]);
+  assert.equal(title(two), 'New for AI at work · October 2026');
+  const links = nodes(two, (n) => n.tag === 'a' && n.attrs.href?.startsWith('#/pulse'));
+  assert.deepEqual(links.map((a) => [a.attrs.href, a.attrs['aria-current'] || '']), [['#/pulse', ''], ['#/pulse?issue=2026-09', 'page']]);
+});
