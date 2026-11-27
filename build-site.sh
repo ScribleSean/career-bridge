@@ -4,7 +4,7 @@ cd "$(dirname "$0")" || exit 1
 [ -f data/atlas.json ] && [ -f data/titles.json ] || { echo "Run python pipeline/atlas.py first."; exit 1; }
 rm -rf site
 mkdir site
-cp web/index.html web/app.js web/styles.css site/
+cp web/index.html web/app.js web/styles.css web/favicon.svg web/favicon.ico web/apple-touch-icon.png site/
 for folder in js img asset assets; do
     [ ! -d "web/$folder" ] || cp -R "web/$folder" site/
 done

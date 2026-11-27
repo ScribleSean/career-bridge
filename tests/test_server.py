@@ -436,8 +436,8 @@ class StaticBuildTest(unittest.TestCase):
             shutil.copyfile(Path(ROOT) / "build-site.sh", root / "build-site.sh")
             for folder in ("web/js", "web/img", "web/assets", "data"):
                 (root / folder).mkdir(parents=True)
-            for name in ("index.html", "app.js", "styles.css", "js/app.js", "img/icon.svg", "assets/icon.svg",
-                         "careerbridge.json", "ma_growth.json", "private.csv", "notes.txt"):
+            for name in ("index.html", "app.js", "styles.css", "favicon.svg", "favicon.ico", "apple-touch-icon.png",
+                         "js/app.js", "img/icon.svg", "assets/icon.svg", "careerbridge.json", "ma_growth.json", "private.csv", "notes.txt"):
                 (root / "web" / name).write_text("synthetic")
             for name in ("atlas.json", "titles.json"):
                 (root / "data" / name).write_text("{}")
@@ -446,8 +446,8 @@ class StaticBuildTest(unittest.TestCase):
             result = build()
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual({str(p.relative_to(root / "site")) for p in (root / "site").rglob("*") if p.is_file()},
-                             {"index.html", "app.js", "styles.css", "js/app.js", "img/icon.svg", "assets/icon.svg",
-                              "atlas.json", "titles.json", ".nojekyll"})
+                             {"index.html", "app.js", "styles.css", "favicon.svg", "favicon.ico", "apple-touch-icon.png",
+                              "js/app.js", "img/icon.svg", "assets/icon.svg", "atlas.json", "titles.json", ".nojekyll"})
             for name in ("careerbridge.json", "ma_growth.json", "leak.csv"):
                 leak = root / "web" / "assets" / name
                 leak.write_text("synthetic")
